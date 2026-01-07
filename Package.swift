@@ -19,10 +19,7 @@ let package = Package(
             dependencies: [
                 .product(name: "SQLite", package: "SQLite.swift")
             ],
-            path: "Sources/pomodoro",
-            resources: [
-                .copy("../../Resources/Sounds")
-            ]
+            path: "Sources/pomodoro"
         )
     ]
 )

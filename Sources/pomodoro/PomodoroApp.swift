@@ -7,7 +7,7 @@ struct PomodoroApp: App {
 
     var body: some Scene {
         // メニューバーアプリなので、メインウィンドウは不要
-        Settings {
+        SwiftUI.Settings {
             EmptyView()
         }
     }

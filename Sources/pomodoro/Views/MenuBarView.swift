@@ -106,7 +106,3 @@ struct MenuButton: View {
         }
     }
 }
-
-#Preview {
-    MenuBarView(appState: AppState())
-}

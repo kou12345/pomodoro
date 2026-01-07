@@ -1,11 +1,9 @@
 import Foundation
 import UserNotifications
-import AVFoundation
 import AppKit
 
 /// 通知とサウンド管理サービス
 final class NotificationService: NSObject {
-    private var audioPlayer: AVAudioPlayer?
     private weak var appState: AppState?
 
     // MARK: - Initialization
@@ -13,7 +11,10 @@ final class NotificationService: NSObject {
     init(appState: AppState) {
         self.appState = appState
         super.init()
-        requestNotificationPermission()
+        // バンドル環境でのみ通知を初期化（swift run 対応）
+        if Bundle.main.bundleIdentifier != nil {
+            requestNotificationPermission()
+        }
     }
 
     // MARK: - Notification Permission
@@ -30,6 +31,9 @@ final class NotificationService: NSObject {
     // MARK: - Send Notification
 
     func sendNotification(title: String, body: String) {
+        // バンドル環境でのみ通知を送信
+        guard Bundle.main.bundleIdentifier != nil else { return }
+
         let content = UNMutableNotificationContent()
         content.title = title
         content.body = body
@@ -51,40 +55,22 @@ final class NotificationService: NSObject {
     // MARK: - Sound Playback
 
     /// 開始・再開音を再生
+    @MainActor
     func playStartSound() {
         playSound(named: "chime")
     }
 
     /// 終了音を再生
+    @MainActor
     func playEndSound() {
         playSound(named: "bell")
     }
 
+    @MainActor
     private func playSound(named name: String) {
-        // バンドル内のサウンドファイルを探す
-        if let url = Bundle.module.url(forResource: name, withExtension: "aiff", subdirectory: "Sounds") {
-            playSound(url: url)
-        } else {
-            // システムサウンドをフォールバックとして使用
-            playSystemSound(named: name)
-        }
-    }
-
-    private func playSound(url: URL) {
-        do {
-            audioPlayer = try AVAudioPlayer(contentsOf: url)
-            audioPlayer?.volume = appState?.settings.soundVolume ?? 0.5
-            audioPlayer?.prepareToPlay()
-            audioPlayer?.play()
-        } catch {
-            print("サウンド再生エラー: \(error.localizedDescription)")
-            playSystemSound(named: "Ping")
-        }
-    }
-
-    private func playSystemSound(named name: String) {
         // システムサウンドを使用
-        if let sound = NSSound(named: NSSound.Name(name == "chime" ? "Ping" : "Blow")) {
+        let soundName = name == "chime" ? "Ping" : "Blow"
+        if let sound = NSSound(named: NSSound.Name(soundName)) {
             sound.volume = appState?.settings.soundVolume ?? 0.5
             sound.play()
         } else if let sound = NSSound(named: NSSound.Name("Ping")) {

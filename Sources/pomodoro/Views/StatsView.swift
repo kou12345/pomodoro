@@ -92,7 +92,3 @@ struct StatRow: View {
         }
     }
 }
-
-#Preview {
-    StatsView(appState: AppState())
-}

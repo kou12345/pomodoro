@@ -88,8 +88,3 @@ struct KeySymbol: View {
             )
     }
 }
-
-#Preview {
-    BreakOverlayView(appState: AppState())
-        .frame(width: 800, height: 600)
-}

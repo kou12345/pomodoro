@@ -98,7 +98,7 @@ struct SettingsView: View {
 
                 Section("システム") {
                     Toggle("ログイン時に起動", isOn: $launchAtLogin)
-                        .onChange(of: launchAtLogin) { _, newValue in
+                        .onChange(of: launchAtLogin) { newValue in
                             setLaunchAtLogin(newValue)
                         }
                 }
@@ -168,8 +168,4 @@ struct SettingsView: View {
             print("ログイン時起動の設定エラー: \(error.localizedDescription)")
         }
     }
-}
-
-#Preview {
-    SettingsView(appState: AppState())
 }
